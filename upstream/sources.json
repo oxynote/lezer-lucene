@@ -1,0 +1,6 @@
+{
+	"opensearch": "3.10.1",
+	"lucene": "10.6.0",
+	"opensearchDocs": "6170c1b4c182dc3c54be00bcf7995091020ed522",
+	"elasticsearch": "9.6.0"
+}

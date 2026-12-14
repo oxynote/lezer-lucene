@@ -1,0 +1,21 @@
+# Queries where Elasticsearch and OpenSearch disagree, each with the
+# server that accepts it. The grammar follows OpenSearch.
+#
+# A test rewrites this file. Read its diff after a sync.
+
+"12~0.2"
+	accepted by OpenSearch
+"Mötley Crüe Mötley~0.75 Crüe~0.5"
+	accepted by OpenSearch
+"Renée Zellweger Renée~0.9 Zellweger~"
+	accepted by OpenSearch
+"one~0.8 two^2"
+	accepted by OpenSearch
+"roam~0.8"
+	accepted by OpenSearch
+"term~0.7"
+	accepted by OpenSearch
+"term~1.1"
+	accepted by OpenSearch
+"Übersetzung Übersetzung~0.9"
+	accepted by OpenSearch

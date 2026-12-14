@@ -1,0 +1,127 @@
+# an inclusive range
+
+status:[400 TO 499]
+
+==>
+
+Query(FieldQuery(FieldName,Range(Term,To,Term)))
+
+# an exclusive range
+
+date:{2020-01-01 TO 2021-01-01}
+
+==>
+
+Query(FieldQuery(FieldName,Range(Term,To,Term)))
+
+# mixed brackets
+
+count:[1 TO 5} count:{1 TO 5]
+
+==>
+
+Query(FieldQuery(FieldName,Range(Term,To,Term)),FieldQuery(FieldName,Range(Term,To,Term)))
+
+# open bounds
+
+age:[* TO 10] age:{10 TO *}
+
+==>
+
+Query(FieldQuery(FieldName,Range(Wildcard,To,Term)),FieldQuery(FieldName,Range(Term,To,Wildcard)))
+
+# quoted bounds
+
+name:["a b" TO "c d"]
+
+==>
+
+Query(FieldQuery(FieldName,Range(Phrase,To,Phrase)))
+
+# TO as a bound
+
+[TO TO TO]
+
+==>
+
+Query(Range(Term,To,Term))
+
+# a boost on a range
+
+[a TO b]^2
+
+==>
+
+Query(Range(Term,To,Term),Boost(Number))
+
+# a range without a field
+
+[a TO b]
+
+==>
+
+Query(Range(Term,To,Term))
+
+# date math in bounds
+
+@timestamp:[now-1h TO now]
+
+==>
+
+Query(FieldQuery(FieldName,Range(Term,To,Term)))
+
+# colons and brackets inside a bound
+
+time:[10:00 TO 12:00:[x]
+
+==>
+
+Query(FieldQuery(FieldName,Range(Term,To,Term)))
+
+# a bound that is a variable
+
+[a TO $to]
+
+==>
+
+Query(Range(Term,To,VariableReference))
+
+# a lone tab between range bounds is skipped
+
+[a 	 TO b]
+
+==>
+
+Query(Range(Term,To,Term))
+
+# a quoted bound with an escaped quote
+
+[a TO "b\"c"]
+
+==>
+
+Query(Range(Term,To,Phrase))
+
+# a quoted bound that ends in an escaped backslash and quote
+
+["a\\\"" TO b]
+
+==>
+
+Query(Range(Phrase,To,Term))
+
+# an empty pair of quotes is a word bound
+
+["" TO b]
+
+==>
+
+Query(Range(Term,To,Term))
+
+# a tab before a bound joins the bound
+
+[	a TO b]
+
+==>
+
+Query(Range(Term,To,Term))

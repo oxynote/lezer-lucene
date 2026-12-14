@@ -1,0 +1,133 @@
+// The Lucene query syntax, as the query_string query of OpenSearch reads
+// it. The rules follow the classic query parser of Apache Lucene, in
+// lucene/queryparser/src/java/org/apache/lucene/queryparser/classic/QueryParser.jj.
+// OpenSearch adds one reading on top: a term that starts with > >= < or <=
+// is a range with one open end.
+
+// OpenSearch matches nothing for a query of only white space, and refuses
+// no such query
+@top Query { query? }
+
+// Lucene has no operator precedence. Each clause takes the conjunction
+// before it and the modifier in front of it, so the clauses form a flat
+// list.
+query { modified (conjunction? modified)* }
+
+modified { modifier? clause }
+
+modifier { opPlus | opMinus | Not }
+
+conjunction { And | Or }
+
+clause { FieldQuery | value }
+
+FieldQuery { FieldName opColon value }
+
+FieldName { term | VariableReference | star }
+
+value {
+	Group { openParen query closeParen } Boost? |
+	Range Boost? |
+	termValue termModifiers? |
+	Phrase { quoted } termModifiers?
+}
+
+termValue {
+	Term { term | bareOperator } |
+	VariableReference |
+	Comparison |
+	Prefix { prefixTerm } |
+	Wildcard { wildcardTerm | star } |
+	Regexp { regexp }
+}
+
+// a boost and a fuzziness come in either order, each at most once
+termModifiers { Boost Fuzzy? | Fuzzy Boost? }
+
+Boost { caret Number }
+
+// on a term, the edit distance of a fuzzy match. On a phrase, how far
+// apart its words may be.
+Fuzzy { tilde Number? }
+
+Comparison {
+	CompareOperator (ComparisonTerm[@name=Term] { comparisonRest } | VariableReference)
+}
+
+// either bracket opens and either one closes. A square bracket takes its
+// bound in, a curly one leaves it out.
+Range {
+	(rangeInStart | rangeExStart) rangeBound To rangeBound (rangeInEnd | rangeExEnd)
+}
+
+rangeBound {
+	RangeTerm[@name=Term] { rangeTerm } |
+	RangePhrase[@name=Phrase] { rangeQuoted } |
+	RangeWildcard[@name=Wildcard] { rangeStar } |
+	VariableReference
+}
+
+// ---------------------------------------------------------------------
+// Tokens
+// ---------------------------------------------------------------------
+
+@skip { whitespace }
+
+// The tokenizer in tokens.ts reads every token apart from white space. It
+// follows the token rules of QueryParser.jj, which pick the longest match
+// and depend on what came before, and it runs before the plain tokens
+// below.
+@external tokens tokens from "./tokens.ts" {
+	// a word, such as error or status\:500
+	term,
+	// a + - or ! with white space after it. Lucene reads it as a term.
+	bareOperator,
+	// a word that is only a variable, such as $env. A tool fills it in
+	// before the query runs.
+	VariableReference,
+	// a word that ends in its only star, such as err*
+	prefixTerm,
+	// a word with a star or a question mark in it, such as e?r*r
+	wildcardTerm,
+	// a star alone. It names every field before a colon.
+	star,
+	// a quoted phrase, such as "connection refused"
+	quoted,
+	// a pattern between slashes, such as /er+or/
+	regexp,
+	// the > >= < or <= at the start of a term, and the rest of that term
+	CompareOperator,
+	comparisonRest,
+	// a bound of a range, either as a word or in quotes, and a star for an
+	// open bound
+	rangeTerm,
+	rangeQuoted,
+	rangeStar,
+	To,
+	// the number of a boost or a fuzziness
+	Number,
+	And,
+	Or,
+	Not,
+	opPlus[@name="+"],
+	opMinus[@name="-"],
+	opColon[@name=":"],
+	openParen[@name="("],
+	closeParen[@name=")"],
+	caret[@name="^"],
+	tilde[@name="~"],
+	rangeInStart[@name="["],
+	rangeExStart[@name="{"],
+	rangeInEnd[@name="]"],
+	rangeExEnd[@name="}"]
+}
+
+@tokens {
+	// Lucene skips only these. Any other space, such as a no-break space,
+	// is part of a term.
+	whitespace { $[ \t\n\r\u{3000}]+ }
+}
+
+@external propSource luceneHighlighting from "./highlight.ts"
+
+@detectDelim

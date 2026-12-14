@@ -1,0 +1,72 @@
+# operator words
+
+a AND b OR c NOT d
+
+==>
+
+Query(Term,And,Term,Or,Term,Not,Term)
+
+# operator symbols
+
+a && b || c !d
+
+==>
+
+Query(Term,And,Term,Or,Term,Not,Term)
+
+# required and excluded clauses
+
++a -b c
+
+==>
+
+Query(Term,Term,Term)
+
+# NOT at the start
+
+NOT a
+
+==>
+
+Query(Not,Term)
+
+# an excluded clause after AND
+
+a AND NOT b AND -c OR !d
+
+==>
+
+Query(Term,And,Not,Term,And,Term,Or,Not,Term)
+
+# groups
+
+(a OR b) AND (c OR d)
+
+==>
+
+Query(Group(Term,Or,Term),And,Group(Term,Or,Term))
+
+# nested groups
+
+((a OR b) AND NOT c) OR d
+
+==>
+
+Query(Group(Group(Term,Or,Term),And,Not,Term),Or,Term)
+
+# signs before a field and a group
+
+-level:debug +(a b)
+
+==>
+
+Query(FieldQuery(FieldName,Term),Group(Term,Term))
+
+# a sign before a phrase
+
+-"connection refused"
+
+==>
+
+Query(Phrase)
+

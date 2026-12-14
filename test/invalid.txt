@@ -1,0 +1,145 @@
+# a slash inside a term
+
+a/b
+
+# an unclosed phrase
+
+"abc
+
+# an unclosed group
+
+(a
+
+# a closing parenthesis alone
+
+a)
+
+# an empty group
+
+()
+
+# an operator at the start
+
+AND a
+
+# an operator at the end
+
+a AND
+
+# two operators in a row
+
+a AND OR b
+
+# two signs in a row
+
+--a
+
+# a sign at the end
+
+a -
+
+# NOT twice
+
+NOT NOT a
+
+# a sign after a colon
+
+a:-b
+
+# an operator as a value
+
+a:AND
+
+# two colons
+
+a:b:c
+
+# a pattern as a field name
+
+a*:b
+
+# a phrase as a field name
+
+"a":b
+
+# a field without a value
+
+a:
+
+# a space between a caret and its number
+
+a^ 2
+
+# a caret without a number
+
+a^
+
+# a caret before a word
+
+a^b
+
+# two boosts
+
+a^2^3
+
+# two fuzzinesses
+
+a~1~2
+
+# a fuzziness on a group
+
+(a b)~2
+
+# a range without TO
+
+[a b]
+
+# a range with three bounds
+
+[a TO b c]
+
+# an unclosed range
+
+[a TO b
+
+# tabs between range bounds
+
+[a	TO	b]
+
+# a line break between range bounds
+
+[a
+TO
+b]
+
+# an empty range
+
+[]
+
+# a closing bracket alone
+
+a]
+
+# a closing brace alone
+
+a}
+
+# a backslash at the end
+
+a\
+
+# an unclosed regular expression
+
+/abc
+
+# a caret at the start
+
+^2
+
+# a tilde at the start
+
+~2
+
+# a boost on a field name
+
+a^2:b

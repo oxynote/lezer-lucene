@@ -1,0 +1,64 @@
+# escaped parentheses and colon
+
+\(1\+1\)\:2
+
+==>
+
+Query(Term)
+
+# an escaped space
+
+hello\ world
+
+==>
+
+Query(Term)
+
+# an escaped backslash
+
+a\\b
+
+==>
+
+Query(Term)
+
+# escaped quotes in a phrase
+
+"say \"hi\""
+
+==>
+
+Query(Phrase)
+
+# an escaped operator word
+
+\AND \NOT
+
+==>
+
+Query(Term,Term)
+
+# an escaped slash
+
+a\/b
+
+==>
+
+Query(Term)
+
+# an escaped sign at the start
+
+\-a \+b \!c
+
+==>
+
+Query(Term,Term,Term)
+
+# an escaped comparison sign
+
+\>5
+
+==>
+
+Query(Term)
+

@@ -1,0 +1,21 @@
+# Queries that OpenSearch refuses and this grammar accepts, each with
+# the reason OpenSearch gives. The grammar checks the shape of a query.
+# It does not check values, such as a regular expression, the edit
+# distance of a fuzzy term or the escapes inside a word.
+#
+# A test rewrites this file. Read its diff after a change to the grammar.
+
+"/[ac]*a[ac]{50,200}/"
+	Determinizing automaton with 202 states and 403 transitions would require more than 10000 effort.
+"12.45~1€"
+	For input string: "1€"
+"XY\\u005"
+	Truncated Unicode escape sequence.
+"XY\\u005G"
+	Non-hex character in Unicode escape sequence: G
+"[ a\\ TO a* ]"
+	Term can not end with escape character.
+"[a\\ TO a*]"
+	Term can not end with escape character.
+"term~XXX"
+	For input string: "XXX"

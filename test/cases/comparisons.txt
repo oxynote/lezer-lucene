@@ -1,0 +1,104 @@
+# at least
+
+status:>=500
+
+==>
+
+Query(FieldQuery(FieldName,Comparison(CompareOperator,Term)))
+
+# more than
+
+status:>500
+
+==>
+
+Query(FieldQuery(FieldName,Comparison(CompareOperator,Term)))
+
+# less than
+
+age:<18
+
+==>
+
+Query(FieldQuery(FieldName,Comparison(CompareOperator,Term)))
+
+# at most
+
+age:<=18
+
+==>
+
+Query(FieldQuery(FieldName,Comparison(CompareOperator,Term)))
+
+# two comparisons in a group
+
+latency:(>100 AND <200)
+
+==>
+
+Query(FieldQuery(FieldName,Group(Comparison(CompareOperator,Term),And,Comparison(CompareOperator,Term))))
+
+# required comparisons
+
+age:(+>=1 +<=15)
+
+==>
+
+Query(FieldQuery(FieldName,Group(Comparison(CompareOperator,Term),Comparison(CompareOperator,Term))))
+
+# a comparison without a field
+
+>5
+
+==>
+
+Query(Comparison(CompareOperator,Term))
+
+# a lone comparison sign
+
+age:>
+
+==>
+
+Query(FieldQuery(FieldName,Term))
+
+# an equals sign after a greater than sign
+
+x:>=
+
+==>
+
+Query(FieldQuery(FieldName,Comparison(CompareOperator,Term)))
+
+# a comparison sign that starts a field name
+
+>a:b
+
+==>
+
+Query(FieldQuery(FieldName,Term))
+
+# a comparison with a boost
+
+age:>10^2
+
+==>
+
+Query(FieldQuery(FieldName,Comparison(CompareOperator,Term),Boost(Number)))
+
+# a dash after a comparison sign
+
+temperature:>-5
+
+==>
+
+Query(FieldQuery(FieldName,Comparison(CompareOperator,Term)))
+
+# a pattern that starts with a comparison sign
+
+code:>5*
+
+==>
+
+Query(FieldQuery(FieldName,Prefix))
+

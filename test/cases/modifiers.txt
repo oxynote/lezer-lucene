@@ -1,0 +1,88 @@
+# a boost
+
+jakarta^4 apache
+
+==>
+
+Query(Term,Boost(Number),Term)
+
+# a boost with a fraction
+
+quick^2.5
+
+==>
+
+Query(Term,Boost(Number))
+
+# a fuzzy term
+
+roam~
+
+==>
+
+Query(Term,Fuzzy)
+
+# a fuzzy term with a distance
+
+roam~1
+
+==>
+
+Query(Term,Fuzzy(Number))
+
+# a fuzzy term with a similarity
+
+roam~0.8
+
+==>
+
+Query(Term,Fuzzy(Number))
+
+# a phrase with a proximity
+
+"jakarta apache"~10
+
+==>
+
+Query(Phrase,Fuzzy(Number))
+
+# a boost and a fuzziness in either order
+
+a~2^3 b^3~2
+
+==>
+
+Query(Term,Fuzzy(Number),Boost(Number),Term,Boost(Number),Fuzzy(Number))
+
+# a boost on a group
+
+(a b)^2
+
+==>
+
+Query(Group(Term,Term),Boost(Number))
+
+# a tilde with a space after it
+
+a~ 2
+
+==>
+
+Query(Term,Fuzzy,Term)
+
+# a dot after a boost
+
+a^1.
+
+==>
+
+Query(Term,Boost(Number),Term)
+
+# a phrase with a boost and a proximity
+
+"a b"^2~3
+
+==>
+
+Query(Phrase,Boost(Number),Fuzzy(Number))
+

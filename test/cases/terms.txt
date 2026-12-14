@@ -1,0 +1,121 @@
+# an empty query
+
+
+
+==>
+
+Query
+
+# a term
+
+error
+
+==>
+
+Query(Term)
+
+# terms side by side
+
+connection refused timeout
+
+==>
+
+Query(Term,Term,Term)
+
+# a phrase
+
+"connection refused"
+
+==>
+
+Query(Phrase)
+
+# an empty phrase
+
+""
+
+==>
+
+Query(Phrase)
+
+# a phrase across lines
+
+"connection
+refused"
+
+==>
+
+Query(Phrase)
+
+# a term in another script
+
+用語
+
+==>
+
+Query(Term)
+
+# an ideographic space between terms
+
+term　term
+
+==>
+
+Query(Term,Term)
+
+# a no-break space inside a term
+
+a b
+
+==>
+
+Query(Term)
+
+# a dash and a plus inside a term
+
+web-1+2
+
+==>
+
+Query(Term)
+
+# operator words in lowercase
+
+and or not
+
+==>
+
+Query(Term,Term,Term)
+
+# TO outside a range
+
+TO
+
+==>
+
+Query(Term)
+
+# ampersands and pipes inside a term
+
+a&&b a||b a&b
+
+==>
+
+Query(Term,Term,Term)
+
+# a sign with white space after it
+
+a - b + c ! d
+
+==>
+
+Query(Term,Term,Term,Term,Term,Term,Term)
+
+# numbers and dots
+
+1.0 .NET 3
+
+==>
+
+Query(Term,Term,Term)
+

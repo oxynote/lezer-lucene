@@ -1,0 +1,104 @@
+# a field
+
+level:error
+
+==>
+
+Query(FieldQuery(FieldName,Term))
+
+# white space around the colon
+
+level : error
+
+==>
+
+Query(FieldQuery(FieldName,Term))
+
+# a field before a group
+
+title:(quick brown)
+
+==>
+
+Query(FieldQuery(FieldName,Group(Term,Term)))
+
+# a field before a phrase
+
+title:"The Right Way"
+
+==>
+
+Query(FieldQuery(FieldName,Phrase))
+
+# every field
+
+*:error
+
+==>
+
+Query(FieldQuery(FieldName,Term))
+
+# every field and any value
+
+*:*
+
+==>
+
+Query(FieldQuery(FieldName,Wildcard))
+
+# a field name pattern with an escaped star
+
+city.\*:paris
+
+==>
+
+Query(FieldQuery(FieldName,Term))
+
+# the field that tests existence
+
+_exists_:host
+
+==>
+
+Query(FieldQuery(FieldName,Term))
+
+# a field with any value
+
+host:*
+
+==>
+
+Query(FieldQuery(FieldName,Wildcard))
+
+# a field inside a group
+
+title:(wind body:rises)
+
+==>
+
+Query(FieldQuery(FieldName,Group(Term,FieldQuery(FieldName,Term))))
+
+# dots and dashes in a field name
+
+kubernetes.pod-name:api
+
+==>
+
+Query(FieldQuery(FieldName,Term))
+
+# TO as a field name
+
+TO:x
+
+==>
+
+Query(FieldQuery(FieldName,Term))
+
+# an escaped colon in a field name
+
+a\:b:c
+
+==>
+
+Query(FieldQuery(FieldName,Term))
+

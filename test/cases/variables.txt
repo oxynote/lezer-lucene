@@ -1,0 +1,80 @@
+# a variable as a term
+
+$env
+
+==>
+
+Query(VariableReference)
+
+# a variable as a field value
+
+env:$env
+
+==>
+
+Query(FieldQuery(FieldName,VariableReference))
+
+# a variable as a field name
+
+$field:error
+
+==>
+
+Query(FieldQuery(FieldName(VariableReference),Term))
+
+# a variable as a comparison bound
+
+status:>=$min
+
+==>
+
+Query(FieldQuery(FieldName,Comparison(CompareOperator,VariableReference)))
+
+# variables as range bounds
+
+[$from TO $to]
+
+==>
+
+Query(Range(VariableReference,To,VariableReference))
+
+# an uppercase name is no variable
+
+$Env
+
+==>
+
+Query(Term)
+
+# a dollar before a digit is no variable
+
+$1
+
+==>
+
+Query(Term)
+
+# a variable inside a word is part of the word
+
+web-$zone
+
+==>
+
+Query(Term)
+
+# a variable with a star is a prefix
+
+$env*
+
+==>
+
+Query(Prefix)
+
+# a variable in a phrase is part of the phrase
+
+"$env"
+
+==>
+
+Query(Phrase)
+

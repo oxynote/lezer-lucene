@@ -1,0 +1,88 @@
+# a prefix
+
+err*
+
+==>
+
+Query(Prefix)
+
+# question marks and stars
+
+te?t e*r*r *rror
+
+==>
+
+Query(Wildcard,Wildcard,Wildcard)
+
+# a lone question mark
+
+?
+
+==>
+
+Query(Wildcard)
+
+# a lone star
+
+*
+
+==>
+
+Query(Wildcard)
+
+# two stars
+
+**
+
+==>
+
+Query(Wildcard)
+
+# a regular expression
+
+/[mb]oat/
+
+==>
+
+Query(Regexp)
+
+# an escaped slash in a regular expression
+
+path:/api\/v[12]/
+
+==>
+
+Query(FieldQuery(FieldName,Regexp))
+
+# an empty regular expression
+
+//
+
+==>
+
+Query(Regexp)
+
+# a regular expression right after a term
+
+a/b/
+
+==>
+
+Query(Term,Regexp)
+
+# an escaped star
+
+2\*3
+
+==>
+
+Query(Term)
+
+# a prefix with a boost
+
+err*^2
+
+==>
+
+Query(Prefix,Boost(Number))
+

@@ -1,0 +1,73 @@
+@oxynote/lezer-lucene
+Copyright 2026 Oxynote
+
+This package is a Lezer grammar for the Lucene query syntax of
+OpenSearch and Elasticsearch (query_string). The grammar, its tokenizer
+and the tooling around them are Oxynote's own work, distributed under the
+Apache License, Version 2.0.
+
+The grammar follows the classic query parser of Apache Lucene and the
+query_string parser of OpenSearch:
+
+  https://github.com/apache/lucene/blob/main/lucene/queryparser/src/java/org/apache/lucene/queryparser/classic/QueryParser.jj
+  https://github.com/opensearch-project/OpenSearch/blob/main/server/src/main/java/org/opensearch/index/search/QueryStringQueryParser.java
+
+Apache Lucene is distributed under the Apache License, Version 2.0, and
+its NOTICE reads in part:
+
+  Apache Lucene
+  Copyright 2001-2025 The Apache Software Foundation
+
+  This product includes software developed at
+  The Apache Software Foundation (http://www.apache.org/).
+
+  https://github.com/apache/lucene/blob/main/LICENSE.txt
+
+OpenSearch and its documentation are distributed under the Apache
+License, Version 2.0, and their NOTICE files read in part:
+
+  OpenSearch (https://opensearch.org/)
+  Copyright OpenSearch Contributors
+
+  This product includes software developed by
+  Elasticsearch (http://www.elastic.co).
+  Copyright 2009-2018 Elasticsearch
+
+  https://github.com/opensearch-project/OpenSearch/blob/main/LICENSE.txt
+  https://github.com/opensearch-project/documentation-website/blob/main/LICENSE
+
+The OpenSearch tests named below began as Elasticsearch code, from before
+OpenSearch was forked from Elasticsearch 7.10.2 under the Apache License,
+Version 2.0. So some of their queries were first written for
+Elasticsearch.
+
+The parts below come from these projects. None of them is in the
+published package.
+
+In the repository only:
+
+  - upstream/tokens.json: the operator words, the white space and the
+    characters that cannot start a term, read from QueryParser.jj.
+  - upstream/queries.json: queries from the tests of Lucene's classic
+    query parser in
+    https://github.com/apache/lucene/tree/main/lucene/queryparser/src/test
+    and from its package docs (package-info.java), from the tests
+    QueryStringQueryBuilderTests.java and QueryStringIT.java of
+    OpenSearch, and from the examples in
+    https://github.com/opensearch-project/documentation-website/blob/main/_query-dsl/full-text/query-string.md
+    Each query is stored with the verdict of an OpenSearch server, and an
+    invalid one with the server's error message.
+  - test/answers.json: the verdicts and error messages an OpenSearch
+    server gave on this repository's own test queries. The queries are
+    Oxynote's own.
+  - test/accepted-invalid.txt: queries from the two files above, with the
+    same error messages.
+
+upstream/queries.json and test/answers.json also hold the verdict of an
+Elasticsearch server on each query: only whether it accepted the query.
+Nothing is taken from the code, docs or error messages of the current
+Elasticsearch releases. test/elasticsearch-differences.txt lists only
+queries from the files above.
+
+scripts/sync-upstream.ts rewrites the files under upstream/ from an
+OpenSearch release, the Lucene release it bundles and its docs.

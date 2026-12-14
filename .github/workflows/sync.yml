@@ -1,0 +1,162 @@
+name: Sync
+
+# follows OpenSearch and Elasticsearch. A release may bring a new Lucene,
+# new tests or new docs examples, or read a query differently. So this
+# workflow writes upstream/ again from the newest releases and opens a
+# pull request when anything differs.
+on:
+  schedule:
+    # weekly is enough. The query syntax of Lucene changes rarely, and
+    # the grammar only needs a release once someone runs it.
+    - cron: "0 6 * * 1"
+  workflow_dispatch:
+    inputs:
+      opensearch:
+        description: "OpenSearch version to sync to (default: the newest release)"
+        required: false
+      elasticsearch:
+        description: "Elasticsearch version to sync to (default: the newest release)"
+        required: false
+
+concurrency:
+  group: sync
+  cancel-in-progress: false
+
+defaults:
+  run:
+    shell: bash
+
+jobs:
+  sync:
+    name: Syncing with OpenSearch and Elasticsearch
+    runs-on: ubuntu-latest
+    timeout-minutes: 25
+    permissions:
+      contents: write
+      pull-requests: write
+    steps:
+      # the token stays out of .git/config, so the install and the tests
+      # cannot push with it. Only the last step gets it.
+      - name: Check out the code
+        uses: actions/checkout@v7
+        with:
+          persist-credentials: false
+
+      # both projects keep releasing patches for an older major line, so
+      # the newest release is the highest version and not the one GitHub
+      # marks as latest. A sync/<branch> that already exists may hold
+      # fixes pushed by hand, so the run ends there and leaves it alone.
+      - name: Resolve the versions
+        id: versions
+        env:
+          GH_TOKEN: ${{ github.token }}
+          INPUT_OPENSEARCH: ${{ inputs.opensearch }}
+          INPUT_ELASTICSEARCH: ${{ inputs.elasticsearch }}
+        run: |
+          newest() {
+            gh api "repos/$1/releases?per_page=50" --jq '.[] | select(.prerelease | not) | .tag_name' \
+              | sed 's/^v//' | grep -E '^[0-9]+\.[0-9]+\.[0-9]+$' | sort -V | tail -n 1
+          }
+          opensearch="${INPUT_OPENSEARCH:-$(newest opensearch-project/OpenSearch)}"
+          elasticsearch="${INPUT_ELASTICSEARCH:-$(newest elastic/elasticsearch)}"
+          branch="sync/opensearch-$opensearch-elasticsearch-$elasticsearch"
+          {
+            echo "opensearch=$opensearch"
+            echo "elasticsearch=$elasticsearch"
+            echo "branch=$branch"
+          } >> "$GITHUB_OUTPUT"
+          recorded_opensearch="$(node -p "require('./upstream/sources.json').opensearch")"
+          recorded_elasticsearch="$(node -p "require('./upstream/sources.json').elasticsearch")"
+          if [[ "$opensearch" == "$recorded_opensearch" && "$elasticsearch" == "$recorded_elasticsearch" ]]; then
+            echo "changed=false" >> "$GITHUB_OUTPUT"
+          elif gh api "repos/$GITHUB_REPOSITORY/branches/$branch" --silent 2>/dev/null; then
+            echo "$branch already exists"
+            echo "changed=false" >> "$GITHUB_OUTPUT"
+          else
+            echo "changed=true" >> "$GITHUB_OUTPUT"
+          fi
+
+      - name: Set up pnpm
+        if: steps.versions.outputs.changed == 'true'
+        uses: pnpm/action-setup@v6
+
+      - name: Set up Node.js
+        if: steps.versions.outputs.changed == 'true'
+        uses: actions/setup-node@v7
+        with:
+          node-version: 24
+          cache: pnpm
+
+      - name: Installing dependencies
+        if: steps.versions.outputs.changed == 'true'
+        run: pnpm install --frozen-lockfile
+
+      - name: Generating the parser
+        if: steps.versions.outputs.changed == 'true'
+        run: pnpm run generate
+
+      - name: Starting OpenSearch and Elasticsearch
+        if: steps.versions.outputs.changed == 'true'
+        env:
+          OPENSEARCH: ${{ steps.versions.outputs.opensearch }}
+          ELASTICSEARCH: ${{ steps.versions.outputs.elasticsearch }}
+        run: ./scripts/start-servers.sh "$OPENSEARCH" "$ELASTICSEARCH"
+
+      - name: Writing upstream/ from the releases
+        if: steps.versions.outputs.changed == 'true'
+        env:
+          OPENSEARCH: ${{ steps.versions.outputs.opensearch }}
+          ELASTICSEARCH: ${{ steps.versions.outputs.elasticsearch }}
+        run: pnpm run sync-upstream "$OPENSEARCH" "$ELASTICSEARCH"
+
+      # the tests say what the releases changed for the grammar. They may
+      # fail here, which is the point: the result goes into the pull
+      # request. The update flag rewrites the two snapshot files in test/,
+      # so their diffs show too.
+      - name: Running the tests against the new record
+        if: steps.versions.outputs.changed == 'true'
+        id: tests
+        run: |
+          if pnpm exec vitest run --update > /tmp/tests.log 2>&1; then
+            echo "result=pass" >> "$GITHUB_OUTPUT"
+          else
+            echo "result=fail" >> "$GITHUB_OUTPUT"
+          fi
+          tail -n 60 /tmp/tests.log
+
+      - name: Opening the pull request
+        if: steps.versions.outputs.changed == 'true'
+        env:
+          GH_TOKEN: ${{ github.token }}
+          OPENSEARCH: ${{ steps.versions.outputs.opensearch }}
+          ELASTICSEARCH: ${{ steps.versions.outputs.elasticsearch }}
+          BRANCH: ${{ steps.versions.outputs.branch }}
+          RESULT: ${{ steps.tests.outputs.result }}
+          RUN_URL: ${{ github.server_url }}/${{ github.repository }}/actions/runs/${{ github.run_id }}
+        run: |
+          title="sync: OpenSearch $OPENSEARCH, Elasticsearch $ELASTICSEARCH"
+          git config user.name "github-actions[bot]"
+          git config user.email "41898282+github-actions[bot]@users.noreply.github.com"
+          git checkout -b "$BRANCH"
+          git add upstream test/answers.json test/accepted-invalid.txt test/elasticsearch-differences.txt
+          git commit -m "$title"
+          git push "https://x-access-token:$GH_TOKEN@github.com/$GITHUB_REPOSITORY.git" "$BRANCH"
+
+          if [[ "$RESULT" == "pass" ]]; then
+            verdict="The tests pass against them, so the grammar already reads these releases."
+          else
+            verdict="The tests fail against them, so the grammar needs a change. The log of [the sync run]($RUN_URL) lists what failed."
+          fi
+          printf '%s\n' \
+            "\`upstream/\` now holds the queries of OpenSearch \`$OPENSEARCH\`, its Lucene and its docs, each query with the verdicts of OpenSearch \`$OPENSEARCH\` and Elasticsearch \`$ELASTICSEARCH\`." \
+            "" \
+            "$verdict" \
+            "" \
+            "SYNCING.md says how to read the diff and what to do next. Pushing a commit to this branch runs the QA workflow, which a pull request opened by a workflow does not start by itself." \
+            > /tmp/pr-body.md
+
+          gh pr create \
+            --base main \
+            --head "$BRANCH" \
+            --title "$title" \
+            --body-file /tmp/pr-body.md
