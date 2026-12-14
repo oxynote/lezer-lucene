@@ -1,6 +1,6 @@
 {
 	"name": "@oxynote/lezer-lucene",
-	"version": "0.1.0",
+	"version": "0.1.1",
 	"description": "Lezer grammar for the Lucene query syntax of OpenSearch and Elasticsearch (query_string)",
 	"type": "module",
 	"license": "Apache-2.0",
